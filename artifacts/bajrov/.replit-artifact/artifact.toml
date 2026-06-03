@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Bajrov"
+version = "1.0.0"
+id = "artifacts/bajrov"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 22999
+
+[services.development]
+run = "pnpm --filter @workspace/bajrov run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bajrov", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/bajrov", "run", "serve" ]
+
+[services.env]
+PORT = "22999"
+BASE_PATH = "/"

@@ -1,0 +1,129 @@
+Create a professional Flutter mobile application named "Bajrov".
+
+Use Flutter for frontend and Firebase for backend.
+
+APP PURPOSE:
+Bajrov is a local workforce booking platform where users can find nearby tile-related skilled workers and labourers.
+
+BRANDING:
+
+- App Name: Bajrov
+- Theme Style: Professional, Premium, Modern
+- Inspired by: Ola, Uber, Urban Company
+- Primary Color: Dark Blue (#0D47A1)
+- Secondary Color: Orange (#FF6F00)
+- Background: White
+- Buttons: Orange with White Text
+- Header: Dark Blue
+- Use consistent Bajrov branding throughout the app.
+
+LANGUAGE:
+
+- Hindi
+- English
+- Language selection on first launch
+
+AUTHENTICATION:
+
+- Mobile Number Registration
+- OTP Verification
+- Password Creation
+- Password Login
+- Forgot Password
+- Secure Authentication
+
+USER PROFILE:
+
+- Full Name
+- Mobile Number
+- Profile Photo
+- State
+- District
+- City/Village
+- Address
+- Pincode
+
+LOCATION:
+
+- Ask Location Permission
+- Detect Current Location Automatically
+- Show Nearby Workers Based On User Location
+
+HOME SCREEN:
+Display Current Location at top.
+
+Show Categories:
+
+1. Tile Mistri
+2. Pathar Mistri
+3. Tile Cutting Mistri
+4. Labour
+
+Include:
+
+- Search Bar
+- Nearby Workers
+- Top Rated Workers
+- Verified Workers
+- Favorite Workers
+
+WORKER PROFILE:
+
+Display:
+
+- Profile Photo
+- Name
+- Category
+- Experience
+- Daily Charge
+- Rating
+- Total Jobs Completed
+- Distance From User
+- Estimated Arrival Time
+- Joining Date
+- Completion Rate
+- Average Arrival Time
+- Verified Badge
+
+FILTERS:
+
+- Nearest First
+- Top Rated
+- Lowest Price
+- Fast Arrival
+- Verified Only
+
+FAVORITES:
+
+- Add To Favorites
+- Remove From Favorites
+
+NOTIFICATIONS:
+
+Prepare Firebase Push Notification Structure.
+
+DATABASE STRUCTURE:
+
+Create Firebase collections:
+
+- users
+- workers
+- categories
+- favorites
+- notifications
+
+IMPORTANT:
+
+Do NOT create booking system yet.
+
+Do NOT create chat feature yet.
+
+Do NOT create call feature yet.
+
+Do NOT create payment feature yet.
+
+Do NOT create worker partner app yet.
+
+Do NOT create admin panel yet.
+
+Focus only on creating a stable, scalable, production-ready Bajrov User App Phase 1 with clean architecture and future expansion support.
