@@ -3,7 +3,6 @@ previewPath = "/"
 title = "Bajrov"
 version = "1.0.0"
 id = "artifacts/bajrov"
-router = "expo-domain"
 
 [[integratedSkills]]
 name = "expo"
