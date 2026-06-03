@@ -20,7 +20,7 @@ interface UserProfile {
 
 interface AppContextType {
   language: Language;
-  setLanguage: (lang: Language) => void;
+  setLanguage: (lang: Language) => Promise<void>;
   hasSelectedLanguage: boolean;
   t: (key: TranslationKey) => string;
   isLoggedIn: boolean;
@@ -30,6 +30,8 @@ interface AppContextType {
   register: (phone: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (profile: Partial<UserProfile>) => Promise<void>;
+  photoUri: string | null;
+  updatePhotoUri: (uri: string) => Promise<void>;
   favorites: string[];
   toggleFavorite: (workerId: string) => void;
   isFavorite: (workerId: string) => boolean;
@@ -43,6 +45,7 @@ const LANGUAGE_KEY = "@bajrov_language";
 const AUTH_KEY = "@bajrov_auth";
 const PROFILE_KEY = "@bajrov_profile";
 const FAVORITES_KEY = "@bajrov_favorites";
+const PHOTO_KEY = "@bajrov_photo";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
@@ -50,6 +53,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [phone, setPhone] = useState("");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [locationText, setLocationText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -60,11 +64,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   async function loadAppState() {
     try {
-      const [lang, auth, profile, favs] = await Promise.all([
+      const [lang, auth, profile, favs, photo] = await Promise.all([
         AsyncStorage.getItem(LANGUAGE_KEY),
         AsyncStorage.getItem(AUTH_KEY),
         AsyncStorage.getItem(PROFILE_KEY),
         AsyncStorage.getItem(FAVORITES_KEY),
+        AsyncStorage.getItem(PHOTO_KEY),
       ]);
       if (lang) {
         setLanguageState(lang as Language);
@@ -80,6 +85,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       if (favs) {
         setFavorites(JSON.parse(favs));
+      }
+      if (photo) {
+        setPhotoUri(photo);
       }
     } catch {
     } finally {
@@ -102,7 +110,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (phoneNum: string, _password: string): Promise<boolean> => {
-      // TODO: Integrate with Firebase Authentication
       const auth = { phone: phoneNum };
       await AsyncStorage.setItem(AUTH_KEY, JSON.stringify(auth));
       setIsLoggedIn(true);
@@ -125,7 +132,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const register = useCallback(
     async (phoneNum: string, _password: string): Promise<void> => {
-      // TODO: Integrate with Firebase Authentication
       const auth = { phone: phoneNum };
       await AsyncStorage.setItem(AUTH_KEY, JSON.stringify(auth));
       setIsLoggedIn(true);
@@ -157,12 +163,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback(
     async (profile: Partial<UserProfile>) => {
-      const updated = { ...(userProfile ?? { fullName: "", phone, state: "", district: "", cityVillage: "", address: "", pincode: "" }), ...profile };
+      const updated = {
+        ...(userProfile ?? { fullName: "", phone, state: "", district: "", cityVillage: "", address: "", pincode: "" }),
+        ...profile,
+      };
       setUserProfile(updated);
       await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
     },
     [userProfile, phone]
   );
+
+  const updatePhotoUri = useCallback(async (uri: string) => {
+    setPhotoUri(uri);
+    await AsyncStorage.setItem(PHOTO_KEY, uri);
+  }, []);
 
   const toggleFavorite = useCallback(
     (workerId: string) => {
@@ -198,6 +212,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         register,
         logout,
         updateProfile,
+        photoUri,
+        updatePhotoUri,
         favorites,
         toggleFavorite,
         isFavorite,
