@@ -42,7 +42,7 @@ export default function CreatePasswordScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await register(phone ?? "", password);
     setLoading(false);
-    router.replace("/(tabs)");
+    router.replace({ pathname: "/(auth)/setup-profile", params: { phone: phone ?? "" } });
   }
 
   return (

@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -60,7 +61,7 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => voi
 
 export default function HomeScreen() {
   const colors = useColors();
-  const { t, setLocationText, locationText } = useApp();
+  const { t, setLocationText, locationText, photoUri, userProfile, phone } = useApp();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [search, setSearch] = useState("");
@@ -143,9 +144,19 @@ export default function HomeScreen() {
           </View>
           <Pressable
             onPress={() => router.push("/(tabs)/profile")}
-            style={[styles.avatarBtn, { backgroundColor: "rgba(255,255,255,0.15)" }]}
+            style={styles.avatarBtn}
           >
-            <Feather name="user" size={18} color="#fff" />
+            {photoUri ? (
+              <Image source={{ uri: photoUri }} style={styles.avatarPhoto} />
+            ) : (
+              <View style={[styles.avatarInitialRing, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
+                <Text style={styles.avatarInitialText}>
+                  {userProfile?.fullName?.trim()
+                    ? userProfile.fullName.trim().split(" ").map((p: string) => p[0]).join("").toUpperCase().slice(0, 2)
+                    : (phone ?? "").slice(-2) || "U"}
+                </Text>
+              </View>
+            )}
           </Pressable>
         </View>
         <Text style={styles.greeting}>Find Skilled Workers</Text>
@@ -275,7 +286,10 @@ const styles = StyleSheet.create({
   locationWrap: { flexDirection: "row", alignItems: "center", gap: 4, flex: 1 },
   locationText: { color: "rgba(255,255,255,0.9)", fontSize: 13, fontFamily: "Inter_500Medium", marginLeft: 4, flex: 1 },
   greeting: { color: "#fff", fontSize: 20, fontFamily: "Inter_700Bold", marginBottom: 14 },
-  avatarBtn: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  avatarBtn: { width: 42, height: 42, borderRadius: 21, overflow: "hidden" },
+  avatarPhoto: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: "rgba(255,255,255,0.4)" },
+  avatarInitialRing: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "rgba(255,255,255,0.3)" },
+  avatarInitialText: { color: "#fff", fontSize: 14, fontFamily: "Inter_700Bold" },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
