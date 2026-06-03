@@ -123,17 +123,15 @@ export default function ProfileScreen() {
   }
 
   async function handlePickPhoto() {
-    if (Platform.OS === "web") {
-      Alert.alert("Not supported", "Photo upload is not available on web.");
-      return;
-    }
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert(
-        "Permission Required",
-        "Please allow photo library access to upload a profile photo."
-      );
-      return;
+    if (Platform.OS !== "web") {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert(
+          "Permission Required",
+          "Please allow photo library access to upload a profile photo."
+        );
+        return;
+      }
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
