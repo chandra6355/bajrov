@@ -14,6 +14,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/context/AppContext";
+import { BookingProvider } from "@/context/BookingContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,6 +28,8 @@ function RootLayoutNav() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="worker/[id]" />
+      <Stack.Screen name="booking/new" />
+      <Stack.Screen name="booking/details/[bookingId]" />
     </Stack>
   );
 }
@@ -51,11 +54,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <AppProvider>
-          <QueryClientProvider client={queryClient}>
-            <GestureHandlerRootView style={{ flex: 1 }}>
-              <RootLayoutNav />
-            </GestureHandlerRootView>
-          </QueryClientProvider>
+          <BookingProvider>
+            <QueryClientProvider client={queryClient}>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <RootLayoutNav />
+              </GestureHandlerRootView>
+            </QueryClientProvider>
+          </BookingProvider>
         </AppProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

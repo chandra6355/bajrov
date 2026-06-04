@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WorkerAvatar } from "@/components/WorkerCard";
 import { useApp } from "@/context/AppContext";
+import { useBookings } from "@/context/BookingContext";
 import { workers } from "@/data/mockData";
 import { useColors } from "@/hooks/useColors";
 
@@ -47,8 +48,10 @@ function StarRow({ rating, size = 14 }: { rating: number; size?: number }) {
 
 export default function WorkerDetailScreen() {
   const colors = useColors();
-  const { t, toggleFavorite, isFavorite } = useApp();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, toggleFavorite, isFavorite } = useApp();
+  const { activeBookings } = useBookings();
+  const existingBooking = activeBookings.find((b) => b.workerId === id);
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -183,13 +186,15 @@ export default function WorkerDetailScreen() {
           </View>
         )}
 
-        {/* Coming soon note */}
-        <View style={[styles.comingSoon, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Feather name="info" size={14} color={colors.mutedForeground} />
-          <Text style={[styles.comingSoonText, { color: colors.mutedForeground }]}>
-            Booking, chat, and call features coming in Phase 2
-          </Text>
-        </View>
+        {existingBooking && (
+          <View style={[styles.existingBookingBanner, { backgroundColor: colors.lightBlue, borderColor: `${colors.primary}40` }]}>
+            <Feather name="info" size={14} color={colors.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.existingBookingTitle, { color: colors.primary }]}>Active Booking Exists</Text>
+              <Text style={[styles.existingBookingId, { color: colors.primary }]}>{existingBooking.id}</Text>
+            </View>
+          </View>
+        )}
       </ScrollView>
 
       {/* Bottom action */}
@@ -201,10 +206,17 @@ export default function WorkerDetailScreen() {
           <Feather name="heart" size={18} color={favorited ? "#e53935" : colors.mutedForeground} />
         </Pressable>
         <Pressable
-          style={[styles.bookBtn, { backgroundColor: colors.secondary, flex: 1 }]}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            router.push({ pathname: "/booking/new", params: { workerId: worker.id } });
+          }}
+          style={({ pressed }) => [
+            styles.bookBtn,
+            { backgroundColor: colors.secondary, flex: 1, opacity: pressed ? 0.9 : 1 },
+          ]}
         >
           <Feather name="calendar" size={16} color="#fff" />
-          <Text style={styles.bookBtnText}>Book Now (Coming Soon)</Text>
+          <Text style={styles.bookBtnText}>{t("bookNow")}</Text>
         </Pressable>
       </View>
     </View>
@@ -253,8 +265,9 @@ const styles = StyleSheet.create({
   verifiedCard: { flexDirection: "row", alignItems: "flex-start", borderRadius: 12, borderWidth: 1, padding: 14, gap: 12, marginBottom: 14 },
   verifiedCardTitle: { fontSize: 14, fontFamily: "Inter_700Bold", marginBottom: 2 },
   verifiedCardSub: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
-  comingSoon: { flexDirection: "row", alignItems: "center", borderRadius: 10, borderWidth: 1, padding: 12, gap: 8 },
-  comingSoonText: { fontSize: 12, fontFamily: "Inter_400Regular", flex: 1 },
+  existingBookingBanner: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, padding: 12, gap: 10, marginBottom: 14 },
+  existingBookingTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  existingBookingId: { fontSize: 12, fontFamily: "Inter_700Bold", marginTop: 1 },
   bottomBar: { paddingHorizontal: 16, paddingTop: 12, flexDirection: "row", gap: 10, borderTopWidth: 1 },
   favoriteActionBtn: { width: 52, height: 52, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   bookBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", borderRadius: 14, height: 52, gap: 8 },

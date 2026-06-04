@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FilterSheet, { FilterType } from "@/components/FilterSheet";
 import WorkerCard from "@/components/WorkerCard";
 import { useApp } from "@/context/AppContext";
+import { useBookings } from "@/context/BookingContext";
 import { Category, Worker, categories, workers } from "@/data/mockData";
 import { useColors } from "@/hooks/useColors";
 
@@ -62,6 +63,7 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => voi
 export default function HomeScreen() {
   const colors = useColors();
   const { t, setLocationText, locationText, photoUri, userProfile, phone } = useApp();
+  const { activeBookings, unreadCount } = useBookings();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [search, setSearch] = useState("");
@@ -196,6 +198,39 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingBottom: botPad + 90 }}
         showsVerticalScrollIndicator={false}
       >
+        {/* My Bookings shortcut */}
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          <Pressable
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/bookings"); }}
+            style={({ pressed }) => [
+              styles.bookingsCard,
+              { backgroundColor: colors.primary, opacity: pressed ? 0.92 : 1 },
+            ]}
+          >
+            <View style={styles.bookingsCardLeft}>
+              <View style={styles.bookingsCardIcon}>
+                <Feather name="clipboard" size={22} color={colors.primary} />
+              </View>
+              <View>
+                <Text style={styles.bookingsCardTitle}>{t("myBookings")}</Text>
+                <Text style={styles.bookingsCardSub}>
+                  {activeBookings.length > 0
+                    ? `${activeBookings.length} active booking${activeBookings.length > 1 ? "s" : ""}`
+                    : "Track your work orders"}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.bookingsCardRight}>
+              {unreadCount > 0 && (
+                <View style={styles.notifBadge}>
+                  <Text style={styles.notifBadgeText}>{unreadCount}</Text>
+                </View>
+              )}
+              <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.8)" />
+            </View>
+          </Pressable>
+        </View>
+
         {/* Categories */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -342,4 +377,34 @@ const styles = StyleSheet.create({
   catLabel: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
   emptyState: { alignItems: "center", paddingVertical: 48, gap: 12 },
   emptyText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  bookingsCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: 16,
+    padding: 14,
+    gap: 12,
+  },
+  bookingsCardLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+  bookingsCardIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bookingsCardTitle: { color: "#fff", fontSize: 15, fontFamily: "Inter_700Bold" },
+  bookingsCardSub: { color: "rgba(255,255,255,0.75)", fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  bookingsCardRight: { flexDirection: "row", alignItems: "center", gap: 6 },
+  notifBadge: {
+    backgroundColor: "#FF6F00",
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  notifBadgeText: { color: "#fff", fontSize: 11, fontFamily: "Inter_700Bold" },
 });
