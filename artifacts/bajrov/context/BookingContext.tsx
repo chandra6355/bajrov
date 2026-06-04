@@ -96,8 +96,8 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
 
       const notification: AppNotification = {
         id: Date.now().toString(),
-        title: "Booking Submitted!",
-        body: `Your booking ${id} for ${data.workerName} has been submitted.`,
+        title: "Booking Submitted",
+        body: `Your booking ${id} for ${data.workerName} has been submitted successfully.`,
         bookingId: id,
         read: false,
         createdAt: new Date().toISOString(),
@@ -130,7 +130,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       const notification: AppNotification = {
         id: Date.now().toString(),
         title: "Booking Cancelled",
-        body: `Your booking ${bookingId}${cancelled ? " for " + cancelled.workerName : ""} has been cancelled.`,
+        body: `Your booking ${bookingId}${cancelled ? " for " + cancelled.workerName : ""} has been cancelled successfully.`,
         bookingId,
         read: false,
         createdAt: new Date().toISOString(),

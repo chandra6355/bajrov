@@ -144,22 +144,38 @@ export default function HomeScreen() {
               </Text>
             )}
           </View>
-          <Pressable
-            onPress={() => router.push("/(tabs)/profile")}
-            style={styles.avatarBtn}
-          >
-            {photoUri ? (
-              <Image source={{ uri: photoUri }} style={styles.avatarPhoto} />
-            ) : (
-              <View style={[styles.avatarInitialRing, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
-                <Text style={styles.avatarInitialText}>
-                  {userProfile?.fullName?.trim()
-                    ? userProfile.fullName.trim().split(" ").map((p: string) => p[0]).join("").toUpperCase().slice(0, 2)
-                    : (phone ?? "").slice(-2) || "U"}
-                </Text>
-              </View>
-            )}
-          </Pressable>
+          <View style={styles.headerActions}>
+            {/* Bell icon */}
+            <Pressable
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/notifications"); }}
+              style={styles.bellBtn}
+              hitSlop={8}
+            >
+              <Feather name="bell" size={20} color="#fff" />
+              {unreadCount > 0 && (
+                <View style={styles.bellBadge}>
+                  <Text style={styles.bellBadgeText}>{unreadCount > 99 ? "99+" : unreadCount}</Text>
+                </View>
+              )}
+            </Pressable>
+            {/* Avatar */}
+            <Pressable
+              onPress={() => router.push("/(tabs)/profile")}
+              style={styles.avatarBtn}
+            >
+              {photoUri ? (
+                <Image source={{ uri: photoUri }} style={styles.avatarPhoto} />
+              ) : (
+                <View style={[styles.avatarInitialRing, { backgroundColor: "rgba(255,255,255,0.18)" }]}>
+                  <Text style={styles.avatarInitialText}>
+                    {userProfile?.fullName?.trim()
+                      ? userProfile.fullName.trim().split(" ").map((p: string) => p[0]).join("").toUpperCase().slice(0, 2)
+                      : (phone ?? "").slice(-2) || "U"}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          </View>
         </View>
         <Text style={styles.greeting}>Find Skilled Workers</Text>
 
@@ -321,6 +337,10 @@ const styles = StyleSheet.create({
   locationWrap: { flexDirection: "row", alignItems: "center", gap: 4, flex: 1 },
   locationText: { color: "rgba(255,255,255,0.9)", fontSize: 13, fontFamily: "Inter_500Medium", marginLeft: 4, flex: 1 },
   greeting: { color: "#fff", fontSize: 20, fontFamily: "Inter_700Bold", marginBottom: 14 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 10 },
+  bellBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", position: "relative" },
+  bellBadge: { position: "absolute", top: -3, right: -3, backgroundColor: "#FF6F00", borderRadius: 8, minWidth: 16, height: 16, paddingHorizontal: 3, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#0D47A1" },
+  bellBadgeText: { color: "#fff", fontSize: 9, fontFamily: "Inter_700Bold" },
   avatarBtn: { width: 42, height: 42, borderRadius: 21, overflow: "hidden" },
   avatarPhoto: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: "rgba(255,255,255,0.4)" },
   avatarInitialRing: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "rgba(255,255,255,0.3)" },
