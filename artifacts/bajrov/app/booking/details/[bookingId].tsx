@@ -1,7 +1,10 @@
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Image,
   Platform,
   Pressable,
@@ -18,7 +21,15 @@ import { useColors } from "@/hooks/useColors";
 function statusColor(status: Booking["status"], colors: ReturnType<typeof useColors>) {
   if (status === "accepted") return { bg: "#e8f5e9", text: "#2e7d32", border: "#a5d6a7" };
   if (status === "rejected") return { bg: "#fce4ec", text: "#c62828", border: "#f48fb1" };
+  if (status === "cancelled") return { bg: "#fafafa", text: "#616161", border: "#bdbdbd" };
   return { bg: colors.lightBlue, text: colors.primary, border: `${colors.primary}40` };
+}
+
+function statusIcon(status: Booking["status"]) {
+  if (status === "accepted") return "check-circle";
+  if (status === "rejected") return "x-circle";
+  if (status === "cancelled") return "slash";
+  return "clock";
 }
 
 function InfoRow({ icon, label, value }: { icon: string; label: string; value: string }) {
@@ -78,12 +89,34 @@ export default function BookingDetailsScreen() {
   const colors = useColors();
   const router = useRouter();
   const { bookingId } = useLocalSearchParams<{ bookingId: string }>();
-  const { getBookingById } = useBookings();
+  const { getBookingById, cancelBooking } = useBookings();
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
+  const [cancelling, setCancelling] = useState(false);
 
   const booking = getBookingById(bookingId ?? "");
+
+  function handleCancelPress() {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Alert.alert(
+      "Cancel Booking",
+      `Are you sure you want to cancel booking ${booking?.id}? This action cannot be undone.`,
+      [
+        { text: "Keep Booking", style: "cancel" },
+        {
+          text: "Yes, Cancel",
+          style: "destructive",
+          onPress: async () => {
+            setCancelling(true);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+            await cancelBooking(bookingId ?? "");
+            setCancelling(false);
+          },
+        },
+      ]
+    );
+  }
 
   if (!booking) {
     return (
@@ -102,16 +135,23 @@ export default function BookingDetailsScreen() {
   const dateStr = date.toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
   const timeStr = date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
 
-  const steps = [
-    { label: "Booking Submitted", icon: "send", active: true, done: booking.status !== "pending", rejected: false },
-    {
-      label: booking.status === "rejected" ? "Booking Rejected" : "Booking Accepted",
-      icon: booking.status === "rejected" ? "x-circle" : "check-circle",
-      active: booking.status === "accepted" || booking.status === "rejected",
-      done: booking.status === "accepted",
-      rejected: booking.status === "rejected",
-    },
-  ];
+  const isCancelled = booking.status === "cancelled";
+
+  const steps = isCancelled
+    ? [
+        { label: "Booking Submitted", icon: "send", active: true, done: true, rejected: false },
+        { label: "Booking Cancelled", icon: "slash", active: true, done: false, rejected: true },
+      ]
+    : [
+        { label: "Booking Submitted", icon: "send", active: true, done: booking.status !== "pending", rejected: false },
+        {
+          label: booking.status === "rejected" ? "Booking Rejected" : "Booking Accepted",
+          icon: booking.status === "rejected" ? "x-circle" : "check-circle",
+          active: booking.status === "accepted" || booking.status === "rejected",
+          done: booking.status === "accepted",
+          rejected: booking.status === "rejected",
+        },
+      ];
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -130,7 +170,7 @@ export default function BookingDetailsScreen() {
           <Text style={styles.idLabel}>Booking ID</Text>
           <View style={[styles.statusBadge, { backgroundColor: sc.bg, borderColor: sc.border }]}>
             <Feather
-              name={booking.status === "accepted" ? "check-circle" : booking.status === "rejected" ? "x-circle" : "clock"}
+              name={statusIcon(booking.status) as any}
               size={12}
               color={sc.text}
             />
@@ -216,6 +256,37 @@ export default function BookingDetailsScreen() {
           <InfoRow icon="calendar" label="Submitted On" value={dateStr} />
           <InfoRow icon="clock" label="Submitted At" value={timeStr} />
         </View>
+
+        {/* Cancel Booking — only for pending */}
+        {booking.status === "pending" && (
+          <Pressable
+            onPress={handleCancelPress}
+            disabled={cancelling}
+            style={({ pressed }) => [
+              styles.cancelBtn,
+              { borderColor: "#ef4444", opacity: pressed ? 0.85 : 1 },
+            ]}
+          >
+            {cancelling ? (
+              <ActivityIndicator color="#ef4444" size="small" />
+            ) : (
+              <>
+                <Feather name="x-circle" size={17} color="#ef4444" />
+                <Text style={styles.cancelBtnText}>Cancel Booking</Text>
+              </>
+            )}
+          </Pressable>
+        )}
+
+        {/* Cancelled notice */}
+        {isCancelled && (
+          <View style={[styles.cancelledNotice, { backgroundColor: "#fafafa", borderColor: "#bdbdbd" }]}>
+            <Feather name="slash" size={15} color="#757575" />
+            <Text style={styles.cancelledNoticeText}>
+              This booking was cancelled by you and moved to Booking History.
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -265,4 +336,25 @@ const styles = StyleSheet.create({
   stepCircle: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   stepLine: { width: 2, height: 24, marginTop: 4 },
   stepLabel: { fontSize: 14, lineHeight: 34 },
+  cancelBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    paddingVertical: 15,
+    marginBottom: 14,
+  },
+  cancelBtnText: { color: "#ef4444", fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  cancelledNotice: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 14,
+  },
+  cancelledNoticeText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", color: "#757575", lineHeight: 19 },
 });

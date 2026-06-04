@@ -19,18 +19,21 @@ import { useApp } from "@/context/AppContext";
 function statusColor(status: Booking["status"], colors: ReturnType<typeof useColors>) {
   if (status === "accepted") return { bg: "#e8f5e9", text: "#2e7d32", border: "#a5d6a7" };
   if (status === "rejected") return { bg: "#fce4ec", text: "#c62828", border: "#f48fb1" };
+  if (status === "cancelled") return { bg: "#fafafa", text: "#616161", border: "#bdbdbd" };
   return { bg: colors.lightBlue, text: colors.primary, border: `${colors.primary}40` };
 }
 
 function statusLabel(status: Booking["status"]) {
   if (status === "accepted") return "Accepted";
   if (status === "rejected") return "Rejected";
+  if (status === "cancelled") return "Cancelled";
   return "Pending";
 }
 
 function statusIcon(status: Booking["status"]) {
   if (status === "accepted") return "check-circle";
   if (status === "rejected") return "x-circle";
+  if (status === "cancelled") return "slash";
   return "clock";
 }
 

@@ -7,7 +7,7 @@ import React, {
   useState,
 } from "react";
 
-export type BookingStatus = "pending" | "accepted" | "rejected";
+export type BookingStatus = "pending" | "accepted" | "rejected" | "cancelled";
 
 export interface Booking {
   id: string;
@@ -39,6 +39,7 @@ interface BookingContextType {
   createBooking: (
     data: Omit<Booking, "id" | "status" | "createdAt">
   ) => Promise<Booking>;
+  cancelBooking: (bookingId: string) => Promise<void>;
   getBookingById: (id: string) => Booking | undefined;
   markNotificationsRead: () => void;
   activeBookings: Booking[];
@@ -118,6 +119,33 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     [bookings, counter, notifications]
   );
 
+  const cancelBooking = useCallback(
+    async (bookingId: string): Promise<void> => {
+      const updatedBookings = bookings.map((b) =>
+        b.id === bookingId && b.status === "pending"
+          ? { ...b, status: "cancelled" as BookingStatus }
+          : b
+      );
+      const cancelled = updatedBookings.find((b) => b.id === bookingId);
+      const notification: AppNotification = {
+        id: Date.now().toString(),
+        title: "Booking Cancelled",
+        body: `Your booking ${bookingId}${cancelled ? " for " + cancelled.workerName : ""} has been cancelled.`,
+        bookingId,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
+      const updatedNotifications = [notification, ...notifications];
+      setBookings(updatedBookings);
+      setNotifications(updatedNotifications);
+      await Promise.all([
+        AsyncStorage.setItem(BOOKINGS_KEY, JSON.stringify(updatedBookings)),
+        AsyncStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(updatedNotifications)),
+      ]);
+    },
+    [bookings, notifications]
+  );
+
   const getBookingById = useCallback(
     (id: string) => bookings.find((b) => b.id === id),
     [bookings]
@@ -132,7 +160,9 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const activeBookings = bookings.filter(
     (b) => b.status === "pending" || b.status === "accepted"
   );
-  const previousBookings = bookings.filter((b) => b.status === "rejected");
+  const previousBookings = bookings.filter(
+    (b) => b.status === "rejected" || b.status === "cancelled"
+  );
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   if (!loaded) return null;
@@ -144,6 +174,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         notifications,
         unreadCount,
         createBooking,
+        cancelBooking,
         getBookingById,
         markNotificationsRead,
         activeBookings,
